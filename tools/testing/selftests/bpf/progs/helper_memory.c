@@ -28,7 +28,7 @@ int memory_conversions(void *ctx)
 {
 	char decimal[8] = "42", negative[8] = "-42", hex[8] = "0x2a";
 	char invalid[8] = "x", zero[8] = "0";
-	long result;
+	long result = 0xaaaa;
 	unsigned long unsigned_result = 0xaaaa;
 
 	if (bpf_strtol(decimal, sizeof(decimal), 10, &result) != 2 || result != 42)
@@ -91,7 +91,7 @@ int memory_probe(void *ctx)
 	output.dst[1] = ~0ULL;
 	output.after = 0x55667788;
 
-#pragma clang loop unroll(disable)
+#pragma clang loop unroll(full)
 	for (i = 0; i < 4; i++) {
 		if (bpf_probe_read_kernel((void *)output.dst, sizeof(src), (const void *)src))
 			return 1;
@@ -130,7 +130,7 @@ int memory_tail_entry(void *ctx)
 SEC("tc")
 int memory_tail_target(void *ctx)
 {
-	__u64 src = 0x123456789abcdef0ULL, dst;
+	__u64 src = 0x123456789abcdef0ULL, dst = 0;
 
 	if (bpf_probe_read_kernel(&dst, sizeof(dst), &src) || dst != 0x123456789abcdef0ULL)
 		return 1;
